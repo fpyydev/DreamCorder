@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DreamCorder – Record Your Dreams</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Outfit:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #05030f;
+    --deep: #0a0520;
+    --purple: #7c3aed;
+    --violet: #a855f7;
+    --sky: #38bdf8;
+    --glow: #c084fc;
+    --gold: #fbbf24;
+    --white: #f0e8ff;
+    --muted: #9d8fc0;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--glow);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--violet);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.3s ease;
+    mix-blend-mode: screen;
+  }
+
+  /* STARFIELD */
+  #starfield {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(5,3,15,0.95), transparent);
+    backdrop-filter: blur(4px);
+  }
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--glow), var(--sky));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--glow); }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 2rem;
+    overflow: hidden;
+  }
+
+  .hero-bg-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(124,58,237,0.25) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulseglow 4s ease-in-out infinite;
+  }
+  @keyframes pulseglow {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+    50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    color: var(--sky);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3rem, 9vw, 7rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #fff 0%, var(--glow) 40%, var(--sky) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s forwards;
+    text-shadow: none;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+    position: relative; z-index: 2;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.9s forwards;
+    position: relative; z-index: 2;
+  }
+
+  .btn-primary {
+    padding: 0.9rem 2.5rem;
+    background: linear-gradient(135deg, var(--purple), var(--violet));
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 0 40px rgba(168,85,247,0.5);
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--violet), var(--sky));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .btn-primary:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 60px rgba(168,85,247,0.7); }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-outline {
+    padding: 0.9rem 2.5rem;
+    background: transparent;
+    color: var(--glow);
+    border: 1.5px solid rgba(192,132,252,0.5);
+    border-radius: 50px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s;
+    backdrop-filter: blur(8px);
+  }
+  .btn-outline:hover { background: rgba(192,132,252,0.1); border-color: var(--glow); box-shadow: 0 0 30px rgba(192,132,252,0.2); }
+
+  /* FLOATING DEVICE */
+  .device-showcase {
+    position: relative;
+    margin-top: 5rem;
+    display: flex;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+  }
+
+  .device-wrap {
+    position: relative;
+    width: 260px; height: 260px;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(3deg); }
+  }
+
+  .device-orb {
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e0a4a, #0d0030);
+    border: 2px solid rgba(168,85,247,0.4);
+    box-shadow:
+      0 0 60px rgba(124,58,237,0.4),
+      0 0 120px rgba(124,58,237,0.2),
+      inset 0 0 60px rgba(168,85,247,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .device-inner {
+    font-size: 5rem;
+    animation: spinSlow 20s linear infinite;
+    filter: drop-shadow(0 0 20px rgba(192,132,252,0.8));
+  }
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .device-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(168,85,247,0.2);
+    animation: ringPulse 3s ease-in-out infinite;
+  }
+  .ring1 { width: 300px; height: 300px; animation-delay: 0s; }
+  .ring2 { width: 360px; height: 360px; animation-delay: 0.7s; }
+  .ring3 { width: 420px; height: 420px; animation-delay: 1.4s; }
+  @keyframes ringPulse {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.03); }
+  }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 2; }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--purple), var(--violet), var(--sky), var(--purple));
+    padding: 1rem 0;
+    position: relative;
+    z-index: 2;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 4rem;
+    width: max-content;
+    animation: marquee 18s linear infinite;
+  }
+  .marquee-track span {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.85);
+    white-space: nowrap;
+    font-weight: 400;
+  }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ABOUT */
+  #about {
+    padding: 8rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    color: var(--sky);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, var(--white), var(--glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .section-body {
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.85;
+    max-width: 600px;
+    font-weight: 300;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .stat-card {
+    background: rgba(124,58,237,0.08);
+    border: 1px solid rgba(168,85,247,0.15);
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: all 0.4s;
+  }
+  .stat-card:hover {
+    background: rgba(124,58,237,0.15);
+    border-color: rgba(168,85,247,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 40px rgba(124,58,237,0.2);
+  }
+  .stat-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2.2rem;
+    color: var(--glow);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .about-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .brain-visual {
+    width: 320px; height: 320px;
+    background: radial-gradient(circle at 40% 40%, rgba(124,58,237,0.3), rgba(5,3,15,0.9));
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    border: 1.5px solid rgba(168,85,247,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7rem;
+    position: relative;
+    animation: brainPulse 5s ease-in-out infinite;
+    box-shadow: 0 0 80px rgba(124,58,237,0.25);
+  }
+  @keyframes brainPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  .brain-sparks {
+    position: absolute;
+    width: 100%; height: 100%;
+  }
+  .spark {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: var(--glow);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--glow);
+    animation: sparkFloat 3s ease-in-out infinite;
+  }
+  .spark:nth-child(1) { top: 10%; left: 15%; animation-delay: 0s; }
+  .spark:nth-child(2) { top: 20%; right: 10%; animation-delay: 0.5s; }
+  .spark:nth-child(3) { bottom: 15%; left: 20%; animation-delay: 1s; }
+  .spark:nth-child(4) { bottom: 25%; right: 15%; animation-delay: 1.5s; }
+  .spark:nth-child(5) { top: 50%; left: 5%; animation-delay: 0.8s; }
+  @keyframes sparkFloat {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.6; }
+    50% { transform: translateY(-15px) scale(1.5); opacity: 1; }
+  }
+
+  /* FEATURES */
+  #features {
+    padding: 8rem 2rem;
+    background: linear-gradient(to bottom, transparent, rgba(124,58,237,0.05), transparent);
+  }
+  .features-inner { max-width: 1100px; margin: 0 auto; }
+  .features-header { text-align: center; margin-bottom: 5rem; }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+  .feature-card {
+    background: linear-gradient(135deg, rgba(15,5,40,0.8), rgba(10,5,32,0.6));
+    border: 1px solid rgba(168,85,247,0.12);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    cursor: default;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--violet), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .feature-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(168,85,247,0.35);
+    box-shadow: 0 20px 60px rgba(124,58,237,0.2);
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.2rem;
+    display: block;
+    animation: iconBounce 4s ease-in-out infinite;
+  }
+  .feature-card:nth-child(2) .feature-icon { animation-delay: 0.5s; }
+  .feature-card:nth-child(3) .feature-icon { animation-delay: 1s; }
+  .feature-card:nth-child(4) .feature-icon { animation-delay: 1.5s; }
+  .feature-card:nth-child(5) .feature-icon { animation-delay: 2s; }
+  .feature-card:nth-child(6) .feature-icon { animation-delay: 2.5s; }
+  @keyframes iconBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .feature-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.8rem;
+  }
+  .feature-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* HOW IT WORKS */
+  #how {
+    padding: 8rem 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .how-header { text-align: center; margin-bottom: 5rem; }
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .steps::before {
+    content: '';
+    position: absolute;
+    left: 40px;
+    top: 40px;
+    bottom: 40px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--purple), var(--violet), var(--sky));
+    opacity: 0.4;
+  }
+  .step {
+    display: flex;
+    gap: 3rem;
+    align-items: flex-start;
+    padding: 2.5rem 0;
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: all 0.6s ease;
+  }
+  .step.visible { opacity: 1; transform: translateX(0); }
+
+  .step-num {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--violet));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 30px rgba(124,58,237,0.4);
+  }
+  .step-content { padding-top: 1rem; }
+  .step-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+  }
+  .step-text {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 500px;
+  }
+
+  /* PRICING */
+  #pricing {
+    padding: 8rem 2rem;
+    background: radial-gradient(ellipse at 50% 50%, rgba(124,58,237,0.1), transparent 70%);
+  }
+  .pricing-inner { max-width: 1000px; margin: 0 auto; }
+  .pricing-header { text-align: center; margin-bottom: 5rem; }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .price-card {
+    background: rgba(10,5,32,0.8);
+    border: 1px solid rgba(168,85,247,0.15);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .price-card.featured {
+    border-color: rgba(168,85,247,0.5);
+    background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(10,5,32,0.9));
+    transform: scale(1.05);
+    box-shadow: 0 0 80px rgba(124,58,237,0.25);
+  }
+  .price-card.featured::before {
+    content: 'MOST POPULAR';
+    position: absolute;
+    top: 1rem; right: -2rem;
+    background: linear-gradient(135deg, var(--purple), var(--violet));
+    color: #fff;
+    font-size: 0.6rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 2px;
+    padding: 0.4rem 3rem;
+    transform: rotate(45deg);
+  }
+  .price-card:hover { transform: translateY(-6px); }
+  .price-card.featured:hover { transform: scale(1.05) translateY(-6px); }
+  .price-tier {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--sky);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .price-amount {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+  .price-period {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+  .price-features {
+    list-style: none;
+    margin-bottom: 2rem;
+  }
+  .price-features li {
+    padding: 0.6rem 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(168,85,247,0.08);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .price-features li::before {
+    content: '✦';
+    color: var(--violet);
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  /* TESTIMONIALS */
+  #testimonials {
+    padding: 8rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .testi-header { text-align: center; margin-bottom: 5rem; }
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .testi-card {
+    background: rgba(15,5,40,0.6);
+    border: 1px solid rgba(168,85,247,0.1);
+    border-radius: 18px;
+    padding: 2rem;
+    transition: all 0.4s;
+  }
+  .testi-card:hover {
+    border-color: rgba(168,85,247,0.3);
+    transform: translateY(-4px);
+  }
+  .testi-stars {
+    color: var(--gold);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    letter-spacing: 2px;
+  }
+  .testi-text {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .testi-author {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .testi-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--sky));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  .testi-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .testi-role {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  /* CTA BANNER */
+  #cta {
+    padding: 8rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute;
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(124,58,237,0.2), transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .cta-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--white), var(--glow), var(--sky));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 2;
+  }
+  .cta-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    z-index: 2;
+  }
+  .cta-btns { position: relative; z-index: 2; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem 2rem;
+    border-top: 1px solid rgba(168,85,247,0.12);
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    position: relative; z-index: 2;
+  }
+  .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, var(--glow), var(--sky));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* GLITCH EFFECT on title */
+  .glitch {
+    position: relative;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0; top: 0;
+    background: linear-gradient(135deg, #fff 0%, var(--glow) 40%, var(--sky) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    width: 100%;
+  }
+  .glitch::before {
+    animation: glitch1 3s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    transform: translate(-2px);
+  }
+  .glitch::after {
+    animation: glitch2 3s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    transform: translate(2px);
+  }
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    92% { transform: translate(-3px, 1px); opacity: 0.5; }
+    94% { transform: translate(3px, -1px); opacity: 0.5; }
+    96% { transform: translate(0); opacity: 0; }
+  }
+  @keyframes glitch2 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    93% { transform: translate(3px, 2px); opacity: 0.5; }
+    95% { transform: translate(-2px, -1px); opacity: 0.5; }
+    97% { transform: translate(0); opacity: 0; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .about-grid, .features-grid, .pricing-grid, .testi-grid { grid-template-columns: 1fr; }
+    .price-card.featured { transform: none; }
+    .steps::before { display: none; }
+    .brain-visual { width: 220px; height: 220px; }
+    .device-wrap { width: 200px; height: 200px; }
+    .device-orb { width: 200px; height: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<canvas id="starfield"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">DreamCorder</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <a href="#pricing" class="btn-primary" style="padding:0.6rem 1.5rem;font-size:0.8rem"><span>Buy Now</span></a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-glow"></div>
+  <p class="hero-eyebrow">✦ The Future of Sleep Technology ✦</p>
+  <h1 class="hero-title glitch" data-text="DreamCorder">DreamCorder</h1>
+  <p class="hero-sub">The world's first device that records, saves, and replays your dreams in stunning detail. Never lose a dream again.</p>
+  <div class="hero-cta">
+    <a href="#pricing" class="btn-primary"><span>🌙 Get Yours Now</span></a>
+    <a href="#how" class="btn-outline">How It Works ↓</a>
+  </div>
+  <div class="device-showcase">
+    <div class="device-ring ring1"></div>
+    <div class="device-ring ring2"></div>
+    <div class="device-ring ring3"></div>
+    <div class="device-wrap">
+      <div class="device-orb">
+        <div class="device-inner">🌙</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>✦ RECORD YOUR DREAMS</span>
+    <span>✦ REPLAY TONIGHT</span>
+    <span>✦ NEVER FORGET A DREAM</span>
+    <span>✦ AI-POWERED SLEEP TECH</span>
+    <span>✦ THE FUTURE IS DREAMING</span>
+    <span>✦ RECORD YOUR DREAMS</span>
+    <span>✦ REPLAY TONIGHT</span>
+    <span>✦ NEVER FORGET A DREAM</span>
+    <span>✦ AI-POWERED SLEEP TECH</span>
+    <span>✦ THE FUTURE IS DREAMING</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div>
+      <p class="section-label">About the Product</p>
+      <h2 class="section-title reveal">Your Dreams,<br>Recorded Forever</h2>
+      <p class="section-body reveal">The DreamCorder is a revolutionary wearable device that uses advanced neural-sensing technology to capture your brain's dream activity while you sleep. Wake up and watch your dreams like a movie.</p>
+      <div class="about-stats reveal">
+        <div class="stat-card">
+          <span class="stat-num">98%</span>
+          <span class="stat-label">Dream capture accuracy</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">500+</span>
+          <span class="stat-label">Hours of dream storage</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">4K</span>
+          <span class="stat-label">Dream resolution quality</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">12h</span>
+          <span class="stat-label">Battery life per night</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual reveal">
+      <div class="brain-visual">
+        <span>🧠</span>
+        <div class="brain-sparks">
+          <div class="spark"></div>
+          <div class="spark"></div>
+          <div class="spark"></div>
+          <div class="spark"></div>
+          <div class="spark"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-inner">
+    <div class="features-header">
+      <p class="section-label">Features</p>
+      <h2 class="section-title reveal">Everything You Need<br>to Capture the Night</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <span class="feature-icon">🧬</span>
+        <h3 class="feature-name">Neural Sensing</h3>
+        <p class="feature-desc">Advanced bio-sensors read your brain waves during REM sleep and convert them into visual data in real time.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">📱</span>
+        <h3 class="feature-name">DreamApp</h3>
+        <p class="feature-desc">Manage, organize, and share your dreams through our intuitive mobile app. Available for iOS and Android.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">☁️</span>
+        <h3 class="feature-name">Cloud Storage</h3>
+        <p class="feature-desc">500+ hours of secure encrypted dream storage in the cloud. Your dreams are safe and accessible anywhere.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🤖</span>
+        <h3 class="feature-name">AI Analysis</h3>
+        <p class="feature-desc">Our AI studies patterns in your dreams and provides personalized insights about your subconscious mind.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🎨</span>
+        <h3 class="feature-name">4K Dream Quality</h3>
+        <p class="feature-desc">Watch your dreams in crystal-clear 4K resolution with full color and sound reconstruction technology.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🔒</span>
+        <h3 class="feature-name">Private & Secure</h3>
+        <p class="feature-desc">Your dreams are 100% private. Military-grade encryption ensures only you can access your dream recordings.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="how-header">
+    <p class="section-label">How It Works</p>
+    <h2 class="section-title reveal">Three Steps to<br>Your Dream Replay</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h3 class="step-title">Wear It at Night</h3>
+        <p class="step-text">Place the DreamCorder headband on your head before you go to sleep. The comfortable, lightweight sensors adjust to any head size. Just press power and sleep!</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h3 class="step-title">Dream Freely</h3>
+        <p class="step-text">While you sleep, DreamCorder silently captures every dream signal. The device automatically detects REM cycles and records only your active dream states with zero interruptions to your sleep.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h3 class="step-title">Wake Up & Watch</h3>
+        <p class="step-text">Open the DreamApp in the morning and hit play. Watch your dreams like a movie on your phone, tablet, or TV. Save, share, or analyze them — the choice is yours!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="pricing-inner">
+    <div class="pricing-header">
+      <p class="section-label">Pricing</p>
+      <h2 class="section-title reveal">Choose Your<br>Dream Plan</h2>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <p class="price-tier">Dreamer</p>
+        <p class="price-amount">$49</p>
+        <p class="price-period">one-time purchase</p>
+        <ul class="price-features">
+          <li>Basic dream recording</li>
+          <li>30 hours of storage</li>
+          <li>Standard quality</li>
+          <li>Mobile app access</li>
+        </ul>
+        <a href="#" class="btn-outline" style="display:inline-block; width:100%; text-align:center;">Get Started</a>
+      </div>
+      <div class="price-card featured reveal">
+        <p class="price-tier">Explorer</p>
+        <p class="price-amount">$99</p>
+        <p class="price-period">one-time purchase</p>
+        <ul class="price-features">
+          <li>HD dream recording</li>
+          <li>500 hours of storage</li>
+          <li>AI dream analysis</li>
+          <li>Cloud backup</li>
+          <li>Share dreams</li>
+        </ul>
+        <a href="#" class="btn-primary" style="display:inline-block; width:100%; text-align:center;"><span>🌟 Buy Now</span></a>
+      </div>
+      <div class="price-card reveal">
+        <p class="price-tier">Visionary</p>
+        <p class="price-amount">$199</p>
+        <p class="price-period">one-time purchase</p>
+        <ul class="price-features">
+          <li>4K dream recording</li>
+          <li>Unlimited storage</li>
+          <li>Deep AI analysis</li>
+          <li>Dream VR playback</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" class="btn-outline" style="display:inline-block; width:100%; text-align:center;">Go Visionary</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testi-header">
+    <p class="section-label">Reviews</p>
+    <h2 class="section-title reveal">Dreamers Love It</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"I've always had vivid dreams but could never remember them. DreamCorder changed everything. I watched a flying dream from last Tuesday — incredible!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👩</div>
+        <div>
+          <p class="testi-name">Sarah M.</p>
+          <p class="testi-role">Verified Buyer · New York</p>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"As an artist, my dreams are my biggest inspiration. Now I can replay them and paint exactly what I dreamed. Best $99 I ever spent."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">🧑</div>
+        <div>
+          <p class="testi-name">Lucas A.</p>
+          <p class="testi-role">Verified Buyer · São Paulo</p>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"The AI analysis feature told me my recurring dream about flying means I want more freedom in life. Mind blown. This device is pure magic."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👧</div>
+        <div>
+          <p class="testi-name">Emily R.</p>
+          <p class="testi-role">Verified Buyer · London</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-glow"></div>
+  <h2 class="cta-title">Start Recording<br>Tonight</h2>
+  <p class="cta-sub">Join over 50,000 dreamers who never let a dream slip away again.</p>
+  <div class="cta-btns">
+    <a href="#pricing" class="btn-primary"><span>🌙 Order Now — Ships Today</span></a>
+    <a href="#features" class="btn-outline">Learn More</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">DreamCorder</span>
+  <p>© 2025 DreamCorder Inc. · Capturing the Night, One Dream at a Time.</p>
+  <p style="margin-top:0.5rem; font-size:0.7rem; opacity:0.5;">Made with 💜 for English Workshop · Presented May 21, 2025</p>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.left = mx - 6 + 'px';
+  cursor.style.top = my - 6 + 'px';
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx - 18 + 'px';
+  ring.style.top = ry - 18 + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform = 'scale(2)'; ring.style.transform = 'scale(1.5)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; ring.style.transform = 'scale(1)'; });
+});
+
+// STARFIELD
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+function createStars() {
+  stars = [];
+  for (let i = 0; i < 220; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.8 + 0.2,
+      o: Math.random(),
+      s: Math.random() * 0.5 + 0.2,
+      d: Math.random() * Math.PI * 2
+    });
+  }
+}
+createStars();
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const t = Date.now() * 0.001;
+  stars.forEach(s => {
+    const op = 0.3 + 0.6 * Math.abs(Math.sin(t * s.s + s.d));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200, 180, 255, ${op})`;
+    ctx.fill();
+  });
+  // shooting star
+  if (Math.random() < 0.003) {
+    const sx = Math.random() * canvas.width;
+    const sy = Math.random() * canvas.height * 0.5;
+    const len = 80 + Math.random() * 100;
+    const grad = ctx.createLinearGradient(sx, sy, sx + len, sy + len * 0.4);
+    grad.addColorStop(0, 'rgba(192,132,252,0)');
+    grad.addColorStop(0.5, 'rgba(192,132,252,0.9)');
+    grad.addColorStop(1, 'rgba(192,132,252,0)');
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + len, sy + len * 0.4);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal, .step');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), 80);
+    }
+  });
+}, { threshold: 0.15 });
+reveals.forEach(el => obs.observe(el));
+
+// STAGGERED REVEAL for grids
+document.querySelectorAll('.features-grid .feature-card, .testi-grid .testi-card, .about-stats .stat-card, .pricing-grid .price-card').forEach((el, i) => {
+  el.style.transitionDelay = (i * 0.1) + 's';
+});
+</script>
+</body>
+</html>
