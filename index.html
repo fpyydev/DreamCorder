@@ -798,6 +798,54 @@
     97% { transform: translate(0); opacity: 0; }
   }
 
+  /* LANGUAGE TOGGLE */
+  .lang-toggle {
+    display: flex;
+    align-items: center;
+    background: rgba(124,58,237,0.12);
+    border: 1px solid rgba(168,85,247,0.25);
+    border-radius: 50px;
+    padding: 3px;
+    gap: 2px;
+    cursor: pointer;
+    margin-left: 1rem;
+  }
+  .lang-btn {
+    padding: 0.3rem 0.75rem;
+    border-radius: 50px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .lang-btn.active {
+    background: linear-gradient(135deg, var(--purple), var(--violet));
+    color: #fff;
+    box-shadow: 0 0 14px rgba(168,85,247,0.5);
+  }
+  .lang-btn:hover:not(.active) { color: var(--glow); }
+
+  /* TRANSITION OVERLAY */
+  #lang-flash {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(124,58,237,0.18), transparent 70%);
+    z-index: 9997;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  #lang-flash.flash { opacity: 1; }
+
+  /* TEXT FADE on lang switch */
+  .t { transition: opacity 0.2s ease; }
+  .t.fade { opacity: 0; }
+
   @media (max-width: 768px) {
     nav { padding: 1rem 1.5rem; }
     .nav-links { display: none; }
@@ -821,23 +869,30 @@
 <nav>
   <div class="nav-logo">DreamCorder</div>
   <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#features">Features</a></li>
-    <li><a href="#how">How It Works</a></li>
-    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#about" class="t" data-en="About" data-pt="Sobre">About</a></li>
+    <li><a href="#features" class="t" data-en="Features" data-pt="Recursos">Features</a></li>
+    <li><a href="#how" class="t" data-en="How It Works" data-pt="Como Funciona">How It Works</a></li>
+    <li><a href="#pricing" class="t" data-en="Pricing" data-pt="Preços">Pricing</a></li>
   </ul>
-  <a href="#pricing" class="btn-primary" style="padding:0.6rem 1.5rem;font-size:0.8rem"><span>Buy Now</span></a>
+  <div style="display:flex;align-items:center;gap:0.8rem">
+    <div class="lang-toggle" id="langToggle" title="Alternar idioma / Toggle language">
+      <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="btnPT" onclick="setLang('pt')">PT</button>
+    </div>
+    <a href="#pricing" class="btn-primary" style="padding:0.6rem 1.5rem;font-size:0.8rem"><span class="t" data-en="Buy Now" data-pt="Comprar">Buy Now</span></a>
+  </div>
 </nav>
+<div id="lang-flash"></div>
 
 <!-- HERO -->
 <section id="hero">
   <div class="hero-bg-glow"></div>
-  <p class="hero-eyebrow">✦ The Future of Sleep Technology ✦</p>
+  <p class="hero-eyebrow t" data-en="✦ The Future of Sleep Technology ✦" data-pt="✦ O Futuro da Tecnologia do Sono ✦">✦ The Future of Sleep Technology ✦</p>
   <h1 class="hero-title glitch" data-text="DreamCorder">DreamCorder</h1>
-  <p class="hero-sub">The world's first device that records, saves, and replays your dreams in stunning detail. Never lose a dream again.</p>
+  <p class="hero-sub t" data-en="The world's first device that records, saves, and replays your dreams in stunning detail. Never lose a dream again." data-pt="O primeiro dispositivo do mundo que grava, salva e reproduz seus sonhos com detalhes incríveis. Nunca mais perca um sonho.">The world's first device that records, saves, and replays your dreams in stunning detail. Never lose a dream again.</p>
   <div class="hero-cta">
-    <a href="#pricing" class="btn-primary"><span>🌙 Get Yours Now</span></a>
-    <a href="#how" class="btn-outline">How It Works ↓</a>
+    <a href="#pricing" class="btn-primary"><span class="t" data-en="🌙 Get Yours Now" data-pt="🌙 Adquira o Seu">🌙 Get Yours Now</span></a>
+    <a href="#how" class="btn-outline t" data-en="How It Works ↓" data-pt="Como Funciona ↓">How It Works ↓</a>
   </div>
   <div class="device-showcase">
     <div class="device-ring ring1"></div>
@@ -853,17 +908,17 @@
 
 <!-- MARQUEE -->
 <div class="marquee-wrap">
-  <div class="marquee-track">
-    <span>✦ RECORD YOUR DREAMS</span>
-    <span>✦ REPLAY TONIGHT</span>
-    <span>✦ NEVER FORGET A DREAM</span>
-    <span>✦ AI-POWERED SLEEP TECH</span>
-    <span>✦ THE FUTURE IS DREAMING</span>
-    <span>✦ RECORD YOUR DREAMS</span>
-    <span>✦ REPLAY TONIGHT</span>
-    <span>✦ NEVER FORGET A DREAM</span>
-    <span>✦ AI-POWERED SLEEP TECH</span>
-    <span>✦ THE FUTURE IS DREAMING</span>
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="t" data-en="✦ RECORD YOUR DREAMS" data-pt="✦ GRAVE SEUS SONHOS">✦ RECORD YOUR DREAMS</span>
+    <span class="t" data-en="✦ REPLAY TONIGHT" data-pt="✦ REVEJA ESTA NOITE">✦ REPLAY TONIGHT</span>
+    <span class="t" data-en="✦ NEVER FORGET A DREAM" data-pt="✦ NUNCA ESQUEÇA UM SONHO">✦ NEVER FORGET A DREAM</span>
+    <span class="t" data-en="✦ AI-POWERED SLEEP TECH" data-pt="✦ TECNOLOGIA DE SONO COM IA">✦ AI-POWERED SLEEP TECH</span>
+    <span class="t" data-en="✦ THE FUTURE IS DREAMING" data-pt="✦ O FUTURO É SONHAR">✦ THE FUTURE IS DREAMING</span>
+    <span class="t" data-en="✦ RECORD YOUR DREAMS" data-pt="✦ GRAVE SEUS SONHOS">✦ RECORD YOUR DREAMS</span>
+    <span class="t" data-en="✦ REPLAY TONIGHT" data-pt="✦ REVEJA ESTA NOITE">✦ REPLAY TONIGHT</span>
+    <span class="t" data-en="✦ NEVER FORGET A DREAM" data-pt="✦ NUNCA ESQUEÇA UM SONHO">✦ NEVER FORGET A DREAM</span>
+    <span class="t" data-en="✦ AI-POWERED SLEEP TECH" data-pt="✦ TECNOLOGIA DE SONO COM IA">✦ AI-POWERED SLEEP TECH</span>
+    <span class="t" data-en="✦ THE FUTURE IS DREAMING" data-pt="✦ O FUTURO É SONHAR">✦ THE FUTURE IS DREAMING</span>
   </div>
 </div>
 
@@ -871,25 +926,25 @@
 <section id="about">
   <div class="about-grid">
     <div>
-      <p class="section-label">About the Product</p>
-      <h2 class="section-title reveal">Your Dreams,<br>Recorded Forever</h2>
-      <p class="section-body reveal">The DreamCorder is a revolutionary wearable device that uses advanced neural-sensing technology to capture your brain's dream activity while you sleep. Wake up and watch your dreams like a movie.</p>
+      <p class="section-label t" data-en="About the Product" data-pt="Sobre o Produto">About the Product</p>
+      <h2 class="section-title reveal t" data-en="Your Dreams,<br>Recorded Forever" data-pt="Seus Sonhos,<br>Gravados Para Sempre">Your Dreams,<br>Recorded Forever</h2>
+      <p class="section-body reveal t" data-en="The DreamCorder is a revolutionary wearable device that uses advanced neural-sensing technology to capture your brain's dream activity while you sleep. Wake up and watch your dreams like a movie." data-pt="O DreamCorder é um dispositivo vestível revolucionário que usa tecnologia avançada de sensores neurais para capturar a atividade de sonhos do seu cérebro enquanto você dorme. Acorde e assista seus sonhos como um filme.">The DreamCorder is a revolutionary wearable device that uses advanced neural-sensing technology to capture your brain's dream activity while you sleep. Wake up and watch your dreams like a movie.</p>
       <div class="about-stats reveal">
         <div class="stat-card">
           <span class="stat-num">98%</span>
-          <span class="stat-label">Dream capture accuracy</span>
+          <span class="stat-label t" data-en="Dream capture accuracy" data-pt="Precisão de captura">Dream capture accuracy</span>
         </div>
         <div class="stat-card">
           <span class="stat-num">500+</span>
-          <span class="stat-label">Hours of dream storage</span>
+          <span class="stat-label t" data-en="Hours of dream storage" data-pt="Horas de armazenamento">Hours of dream storage</span>
         </div>
         <div class="stat-card">
           <span class="stat-num">4K</span>
-          <span class="stat-label">Dream resolution quality</span>
+          <span class="stat-label t" data-en="Dream resolution quality" data-pt="Qualidade de resolução">Dream resolution quality</span>
         </div>
         <div class="stat-card">
           <span class="stat-num">12h</span>
-          <span class="stat-label">Battery life per night</span>
+          <span class="stat-label t" data-en="Battery life per night" data-pt="Bateria por noite">Battery life per night</span>
         </div>
       </div>
     </div>
@@ -912,39 +967,39 @@
 <section id="features">
   <div class="features-inner">
     <div class="features-header">
-      <p class="section-label">Features</p>
-      <h2 class="section-title reveal">Everything You Need<br>to Capture the Night</h2>
+      <p class="section-label t" data-en="Features" data-pt="Recursos">Features</p>
+      <h2 class="section-title reveal t" data-en="Everything You Need<br>to Capture the Night" data-pt="Tudo o que Você Precisa<br>para Capturar a Noite">Everything You Need<br>to Capture the Night</h2>
     </div>
     <div class="features-grid">
       <div class="feature-card reveal">
         <span class="feature-icon">🧬</span>
-        <h3 class="feature-name">Neural Sensing</h3>
-        <p class="feature-desc">Advanced bio-sensors read your brain waves during REM sleep and convert them into visual data in real time.</p>
+        <h3 class="feature-name t" data-en="Neural Sensing" data-pt="Sensor Neural">Neural Sensing</h3>
+        <p class="feature-desc t" data-en="Advanced bio-sensors read your brain waves during REM sleep and convert them into visual data in real time." data-pt="Biosensores avançados leem suas ondas cerebrais durante o sono REM e as convertem em dados visuais em tempo real.">Advanced bio-sensors read your brain waves during REM sleep and convert them into visual data in real time.</p>
       </div>
       <div class="feature-card reveal">
         <span class="feature-icon">📱</span>
-        <h3 class="feature-name">DreamApp</h3>
-        <p class="feature-desc">Manage, organize, and share your dreams through our intuitive mobile app. Available for iOS and Android.</p>
+        <h3 class="feature-name t" data-en="DreamApp" data-pt="DreamApp">DreamApp</h3>
+        <p class="feature-desc t" data-en="Manage, organize, and share your dreams through our intuitive mobile app. Available for iOS and Android." data-pt="Gerencie, organize e compartilhe seus sonhos pelo nosso aplicativo móvel intuitivo. Disponível para iOS e Android.">Manage, organize, and share your dreams through our intuitive mobile app. Available for iOS and Android.</p>
       </div>
       <div class="feature-card reveal">
         <span class="feature-icon">☁️</span>
-        <h3 class="feature-name">Cloud Storage</h3>
-        <p class="feature-desc">500+ hours of secure encrypted dream storage in the cloud. Your dreams are safe and accessible anywhere.</p>
+        <h3 class="feature-name t" data-en="Cloud Storage" data-pt="Armazenamento em Nuvem">Cloud Storage</h3>
+        <p class="feature-desc t" data-en="500+ hours of secure encrypted dream storage in the cloud. Your dreams are safe and accessible anywhere." data-pt="Mais de 500 horas de armazenamento criptografado seguro na nuvem. Seus sonhos estão seguros e acessíveis em qualquer lugar.">500+ hours of secure encrypted dream storage in the cloud. Your dreams are safe and accessible anywhere.</p>
       </div>
       <div class="feature-card reveal">
         <span class="feature-icon">🤖</span>
-        <h3 class="feature-name">AI Analysis</h3>
-        <p class="feature-desc">Our AI studies patterns in your dreams and provides personalized insights about your subconscious mind.</p>
+        <h3 class="feature-name t" data-en="AI Analysis" data-pt="Análise com IA">AI Analysis</h3>
+        <p class="feature-desc t" data-en="Our AI studies patterns in your dreams and provides personalized insights about your subconscious mind." data-pt="Nossa IA estuda padrões nos seus sonhos e fornece insights personalizados sobre a sua mente subconsciente.">Our AI studies patterns in your dreams and provides personalized insights about your subconscious mind.</p>
       </div>
       <div class="feature-card reveal">
         <span class="feature-icon">🎨</span>
-        <h3 class="feature-name">4K Dream Quality</h3>
-        <p class="feature-desc">Watch your dreams in crystal-clear 4K resolution with full color and sound reconstruction technology.</p>
+        <h3 class="feature-name t" data-en="4K Dream Quality" data-pt="Qualidade 4K">4K Dream Quality</h3>
+        <p class="feature-desc t" data-en="Watch your dreams in crystal-clear 4K resolution with full color and sound reconstruction technology." data-pt="Assista seus sonhos em resolução 4K nítida com tecnologia de reconstrução completa de cor e som.">Watch your dreams in crystal-clear 4K resolution with full color and sound reconstruction technology.</p>
       </div>
       <div class="feature-card reveal">
         <span class="feature-icon">🔒</span>
-        <h3 class="feature-name">Private & Secure</h3>
-        <p class="feature-desc">Your dreams are 100% private. Military-grade encryption ensures only you can access your dream recordings.</p>
+        <h3 class="feature-name t" data-en="Private & Secure" data-pt="Privado e Seguro">Private & Secure</h3>
+        <p class="feature-desc t" data-en="Your dreams are 100% private. Military-grade encryption ensures only you can access your dream recordings." data-pt="Seus sonhos são 100% privados. A criptografia de nível militar garante que só você acesse suas gravações.">Your dreams are 100% private. Military-grade encryption ensures only you can access your dream recordings.</p>
       </div>
     </div>
   </div>
@@ -953,29 +1008,29 @@
 <!-- HOW IT WORKS -->
 <section id="how">
   <div class="how-header">
-    <p class="section-label">How It Works</p>
-    <h2 class="section-title reveal">Three Steps to<br>Your Dream Replay</h2>
+    <p class="section-label t" data-en="How It Works" data-pt="Como Funciona">How It Works</p>
+    <h2 class="section-title reveal t" data-en="Three Steps to<br>Your Dream Replay" data-pt="Três Passos Para<br>Rever Seu Sonho">Three Steps to<br>Your Dream Replay</h2>
   </div>
   <div class="steps">
     <div class="step">
       <div class="step-num">1</div>
       <div class="step-content">
-        <h3 class="step-title">Wear It at Night</h3>
-        <p class="step-text">Place the DreamCorder headband on your head before you go to sleep. The comfortable, lightweight sensors adjust to any head size. Just press power and sleep!</p>
+        <h3 class="step-title t" data-en="Wear It at Night" data-pt="Use à Noite">Wear It at Night</h3>
+        <p class="step-text t" data-en="Place the DreamCorder headband on your head before you go to sleep. The comfortable, lightweight sensors adjust to any head size. Just press power and sleep!" data-pt="Coloque a faixa DreamCorder na sua cabeça antes de dormir. Os sensores leves e confortáveis se adaptam a qualquer tamanho de cabeça. Só apertar ligar e dormir!">Place the DreamCorder headband on your head before you go to sleep. The comfortable, lightweight sensors adjust to any head size. Just press power and sleep!</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">2</div>
       <div class="step-content">
-        <h3 class="step-title">Dream Freely</h3>
-        <p class="step-text">While you sleep, DreamCorder silently captures every dream signal. The device automatically detects REM cycles and records only your active dream states with zero interruptions to your sleep.</p>
+        <h3 class="step-title t" data-en="Dream Freely" data-pt="Sonhe Livremente">Dream Freely</h3>
+        <p class="step-text t" data-en="While you sleep, DreamCorder silently captures every dream signal. The device automatically detects REM cycles and records only your active dream states with zero interruptions to your sleep." data-pt="Enquanto você dorme, o DreamCorder captura silenciosamente cada sinal de sonho. O dispositivo detecta automaticamente os ciclos REM e grava apenas seus sonhos ativos, sem nenhuma interrupção no sono.">While you sleep, DreamCorder silently captures every dream signal. The device automatically detects REM cycles and records only your active dream states with zero interruptions to your sleep.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">3</div>
       <div class="step-content">
-        <h3 class="step-title">Wake Up & Watch</h3>
-        <p class="step-text">Open the DreamApp in the morning and hit play. Watch your dreams like a movie on your phone, tablet, or TV. Save, share, or analyze them — the choice is yours!</p>
+        <h3 class="step-title t" data-en="Wake Up & Watch" data-pt="Acorde e Assista">Wake Up & Watch</h3>
+        <p class="step-text t" data-en="Open the DreamApp in the morning and hit play. Watch your dreams like a movie on your phone, tablet, or TV. Save, share, or analyze them — the choice is yours!" data-pt="Abra o DreamApp pela manhã e aperte play. Assista seus sonhos como um filme no celular, tablet ou TV. Salve, compartilhe ou analise — a escolha é sua!">Open the DreamApp in the morning and hit play. Watch your dreams like a movie on your phone, tablet, or TV. Save, share, or analyze them — the choice is yours!</p>
       </div>
     </div>
   </div>
@@ -985,47 +1040,47 @@
 <section id="pricing">
   <div class="pricing-inner">
     <div class="pricing-header">
-      <p class="section-label">Pricing</p>
-      <h2 class="section-title reveal">Choose Your<br>Dream Plan</h2>
+      <p class="section-label t" data-en="Pricing" data-pt="Preços">Pricing</p>
+      <h2 class="section-title reveal t" data-en="Choose Your<br>Dream Plan" data-pt="Escolha Seu<br>Plano de Sonho">Choose Your<br>Dream Plan</h2>
     </div>
     <div class="pricing-grid">
       <div class="price-card reveal">
         <p class="price-tier">Dreamer</p>
         <p class="price-amount">$49</p>
-        <p class="price-period">one-time purchase</p>
+        <p class="price-period t" data-en="one-time purchase" data-pt="pagamento único">one-time purchase</p>
         <ul class="price-features">
-          <li>Basic dream recording</li>
-          <li>30 hours of storage</li>
-          <li>Standard quality</li>
-          <li>Mobile app access</li>
+          <li class="t" data-en="Basic dream recording" data-pt="Gravação básica de sonhos">Basic dream recording</li>
+          <li class="t" data-en="30 hours of storage" data-pt="30 horas de armazenamento">30 hours of storage</li>
+          <li class="t" data-en="Standard quality" data-pt="Qualidade padrão">Standard quality</li>
+          <li class="t" data-en="Mobile app access" data-pt="Acesso ao app mobile">Mobile app access</li>
         </ul>
-        <a href="#" class="btn-outline" style="display:inline-block; width:100%; text-align:center;">Get Started</a>
+        <a href="#" class="btn-outline t" style="display:inline-block; width:100%; text-align:center;" data-en="Get Started" data-pt="Começar">Get Started</a>
       </div>
       <div class="price-card featured reveal">
         <p class="price-tier">Explorer</p>
         <p class="price-amount">$99</p>
-        <p class="price-period">one-time purchase</p>
+        <p class="price-period t" data-en="one-time purchase" data-pt="pagamento único">one-time purchase</p>
         <ul class="price-features">
-          <li>HD dream recording</li>
-          <li>500 hours of storage</li>
-          <li>AI dream analysis</li>
-          <li>Cloud backup</li>
-          <li>Share dreams</li>
+          <li class="t" data-en="HD dream recording" data-pt="Gravação HD de sonhos">HD dream recording</li>
+          <li class="t" data-en="500 hours of storage" data-pt="500 horas de armazenamento">500 hours of storage</li>
+          <li class="t" data-en="AI dream analysis" data-pt="Análise de sonhos com IA">AI dream analysis</li>
+          <li class="t" data-en="Cloud backup" data-pt="Backup na nuvem">Cloud backup</li>
+          <li class="t" data-en="Share dreams" data-pt="Compartilhar sonhos">Share dreams</li>
         </ul>
-        <a href="#" class="btn-primary" style="display:inline-block; width:100%; text-align:center;"><span>🌟 Buy Now</span></a>
+        <a href="#" class="btn-primary" style="display:inline-block; width:100%; text-align:center;"><span class="t" data-en="🌟 Buy Now" data-pt="🌟 Comprar Agora">🌟 Buy Now</span></a>
       </div>
       <div class="price-card reveal">
         <p class="price-tier">Visionary</p>
         <p class="price-amount">$199</p>
-        <p class="price-period">one-time purchase</p>
+        <p class="price-period t" data-en="one-time purchase" data-pt="pagamento único">one-time purchase</p>
         <ul class="price-features">
-          <li>4K dream recording</li>
-          <li>Unlimited storage</li>
-          <li>Deep AI analysis</li>
-          <li>Dream VR playback</li>
-          <li>Priority support</li>
+          <li class="t" data-en="4K dream recording" data-pt="Gravação 4K de sonhos">4K dream recording</li>
+          <li class="t" data-en="Unlimited storage" data-pt="Armazenamento ilimitado">Unlimited storage</li>
+          <li class="t" data-en="Deep AI analysis" data-pt="Análise profunda com IA">Deep AI analysis</li>
+          <li class="t" data-en="Dream VR playback" data-pt="Reprodução de sonhos em VR">Dream VR playback</li>
+          <li class="t" data-en="Priority support" data-pt="Suporte prioritário">Priority support</li>
         </ul>
-        <a href="#" class="btn-outline" style="display:inline-block; width:100%; text-align:center;">Go Visionary</a>
+        <a href="#" class="btn-outline t" style="display:inline-block; width:100%; text-align:center;" data-en="Go Visionary" data-pt="Ir Visionário">Go Visionary</a>
       </div>
     </div>
   </div>
@@ -1034,40 +1089,40 @@
 <!-- TESTIMONIALS -->
 <section id="testimonials">
   <div class="testi-header">
-    <p class="section-label">Reviews</p>
-    <h2 class="section-title reveal">Dreamers Love It</h2>
+    <p class="section-label t" data-en="Reviews" data-pt="Avaliações">Reviews</p>
+    <h2 class="section-title reveal t" data-en="Dreamers Love It" data-pt="Os Sonhadores Amam">Dreamers Love It</h2>
   </div>
   <div class="testi-grid">
     <div class="testi-card reveal">
       <div class="testi-stars">★★★★★</div>
-      <p class="testi-text">"I've always had vivid dreams but could never remember them. DreamCorder changed everything. I watched a flying dream from last Tuesday — incredible!"</p>
+      <p class="testi-text t" data-en='"I&#39;ve always had vivid dreams but could never remember them. DreamCorder changed everything. I watched a flying dream from last Tuesday — incredible!"' data-pt='"Sempre tive sonhos vívidos mas nunca conseguia lembrar. O DreamCorder mudou tudo. Assisti um sonho de voar da última terça-feira — incrível!"'>"I've always had vivid dreams but could never remember them. DreamCorder changed everything. I watched a flying dream from last Tuesday — incredible!"</p>
       <div class="testi-author">
         <div class="testi-avatar">👩</div>
         <div>
           <p class="testi-name">Sarah M.</p>
-          <p class="testi-role">Verified Buyer · New York</p>
+          <p class="testi-role t" data-en="Verified Buyer · New York" data-pt="Comprador Verificado · Nova York">Verified Buyer · New York</p>
         </div>
       </div>
     </div>
     <div class="testi-card reveal">
       <div class="testi-stars">★★★★★</div>
-      <p class="testi-text">"As an artist, my dreams are my biggest inspiration. Now I can replay them and paint exactly what I dreamed. Best $99 I ever spent."</p>
+      <p class="testi-text t" data-en='"As an artist, my dreams are my biggest inspiration. Now I can replay them and paint exactly what I dreamed. Best $99 I ever spent."' data-pt='"Como artista, meus sonhos são minha maior inspiração. Agora posso revê-los e pintar exatamente o que sonhei. Os melhores $99 que já gastei."'>"As an artist, my dreams are my biggest inspiration. Now I can replay them and paint exactly what I dreamed. Best $99 I ever spent."</p>
       <div class="testi-author">
         <div class="testi-avatar">🧑</div>
         <div>
           <p class="testi-name">Lucas A.</p>
-          <p class="testi-role">Verified Buyer · São Paulo</p>
+          <p class="testi-role t" data-en="Verified Buyer · São Paulo" data-pt="Comprador Verificado · São Paulo">Verified Buyer · São Paulo</p>
         </div>
       </div>
     </div>
     <div class="testi-card reveal">
       <div class="testi-stars">★★★★★</div>
-      <p class="testi-text">"The AI analysis feature told me my recurring dream about flying means I want more freedom in life. Mind blown. This device is pure magic."</p>
+      <p class="testi-text t" data-en='"The AI analysis feature told me my recurring dream about flying means I want more freedom in life. Mind blown. This device is pure magic."' data-pt='"A análise de IA me disse que meu sonho recorrente de voar significa que quero mais liberdade na vida. Me surpreendeu. Este dispositivo é pura magia."'>"The AI analysis feature told me my recurring dream about flying means I want more freedom in life. Mind blown. This device is pure magic."</p>
       <div class="testi-author">
         <div class="testi-avatar">👧</div>
         <div>
           <p class="testi-name">Emily R.</p>
-          <p class="testi-role">Verified Buyer · London</p>
+          <p class="testi-role t" data-en="Verified Buyer · London" data-pt="Compradora Verificada · Londres">Verified Buyer · London</p>
         </div>
       </div>
     </div>
@@ -1077,19 +1132,19 @@
 <!-- CTA -->
 <section id="cta">
   <div class="cta-glow"></div>
-  <h2 class="cta-title">Start Recording<br>Tonight</h2>
-  <p class="cta-sub">Join over 50,000 dreamers who never let a dream slip away again.</p>
+  <h2 class="cta-title t" data-en="Start Recording<br>Tonight" data-pt="Comece a Gravar<br>Esta Noite">Start Recording<br>Tonight</h2>
+  <p class="cta-sub t" data-en="Join over 50,000 dreamers who never let a dream slip away again." data-pt="Junte-se a mais de 50.000 sonhadores que nunca mais deixaram um sonho escapar.">Join over 50,000 dreamers who never let a dream slip away again.</p>
   <div class="cta-btns">
-    <a href="#pricing" class="btn-primary"><span>🌙 Order Now — Ships Today</span></a>
-    <a href="#features" class="btn-outline">Learn More</a>
+    <a href="#pricing" class="btn-primary"><span class="t" data-en="🌙 Order Now — Ships Today" data-pt="🌙 Peça Agora — Enviamos Hoje">🌙 Order Now — Ships Today</span></a>
+    <a href="#features" class="btn-outline t" data-en="Learn More" data-pt="Saiba Mais">Learn More</a>
   </div>
 </section>
 
 <!-- FOOTER -->
 <footer>
   <span class="footer-logo">DreamCorder</span>
-  <p>© 2025 DreamCorder Inc. · Capturing the Night, One Dream at a Time.</p>
-  <p style="margin-top:0.5rem; font-size:0.7rem; opacity:0.5;">Made with 💜 for English Workshop · Presented May 21, 2025</p>
+  <p class="t" data-en="© 2025 DreamCorder Inc. · Capturing the Night, One Dream at a Time." data-pt="© 2025 DreamCorder Inc. · Capturando a Noite, Um Sonho de Cada Vez.">© 2025 DreamCorder Inc. · Capturing the Night, One Dream at a Time.</p>
+  <p style="margin-top:0.5rem; font-size:0.7rem; opacity:0.5;" class="t" data-en="Made with 💜 for English Workshop · Presented May 21, 2025" data-pt="Feito com 💜 para a Oficina de Inglês · Apresentação 21 de maio de 2025">Made with 💜 for English Workshop · Presented May 21, 2025</p>
 </footer>
 
 <script>
@@ -1182,6 +1237,37 @@ reveals.forEach(el => obs.observe(el));
 document.querySelectorAll('.features-grid .feature-card, .testi-grid .testi-card, .about-stats .stat-card, .pricing-grid .price-card').forEach((el, i) => {
   el.style.transitionDelay = (i * 0.1) + 's';
 });
+
+// LANGUAGE SWITCHER
+let currentLang = 'en';
+const flash = document.getElementById('lang-flash');
+
+function setLang(lang) {
+  if (lang === currentLang) return;
+  currentLang = lang;
+
+  // Update button states
+  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+  document.getElementById('btnPT').classList.toggle('active', lang === 'pt');
+
+  // Flash overlay
+  flash.classList.add('flash');
+
+  // Fade all .t elements out
+  const els = document.querySelectorAll('.t');
+  els.forEach(el => el.classList.add('fade'));
+
+  setTimeout(() => {
+    // Swap text using innerHTML to support <br> tags
+    els.forEach(el => {
+      const val = el.getAttribute('data-' + lang);
+      if (val !== null) el.innerHTML = val;
+    });
+    // Fade back in
+    els.forEach(el => el.classList.remove('fade'));
+    flash.classList.remove('flash');
+  }, 220);
+}
 </script>
 </body>
 </html>
